@@ -38,13 +38,15 @@ export declare const inject: string[];
 /** Plugin configuration schema (schemastery fills every default; misconfiguration fails at load). */
 export declare const Config: import("@deepseek-ai/schemastery").default<ConfigSchema>;
 /**
- * Register the eight LSP action tools. Resolves every configured server executable at load (fail
- * loud on a missing command) before registering anything; tool, client, and server lifecycles are
- * effect-scoped, so disposal unregisters the tools and tears down every live server. Files route
- * by `fileGlobs`, then by the nearest project marker a server entry declares (`projectMarkers`),
- * then by the extension map. The official seam is resolved lazily per call (see the runner), so
- * registration is independent of the seam's load order; without servers and without a seam, calls
- * fail loudly with `LSP_ACTION_UNAVAILABLE` instead of the plugin silently contributing nothing.
+ * Register the LSP action tools: the five read-only tools always, and the write-capable group
+ * (`lsp_format`, `lsp_rename`, `lsp_code_action`) only when `enableWriteTools` is true. Resolves
+ * every configured server executable at load (fail loud on a missing command) before registering
+ * anything; tool, client, and server lifecycles are effect-scoped, so disposal unregisters the
+ * tools and tears down every live server. Files route by `fileGlobs`, then by the nearest project
+ * marker a server entry declares (`projectMarkers`), then by the extension map. The official seam
+ * is resolved lazily per call (see the runner), so registration is independent of the seam's load
+ * order; without servers and without a seam, calls fail loudly with `LSP_ACTION_UNAVAILABLE`
+ * instead of the plugin silently contributing nothing.
  * @param ctx - the plugin context (must inject `tools`, `fs`, `subprocess`).
  * @param config - the resolved plugin configuration.
  */

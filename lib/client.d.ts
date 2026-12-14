@@ -291,13 +291,25 @@ export declare class LspActionInstance {
     /** Send a request, racing it against abort with a bounded cancel grace. */
     private sendRequest;
     /**
-     * Collect push-only diagnostics for one URI: the LATEST batch wins. Batches replace each other
-     * (per LSP push semantics) while the settle window is open, and each push resets a short quiet
-     * period (`diagnosticsDebounceMs`), so a server that publishes partial then complete batches
-     * yields the complete one; the settle deadline resolves whatever is latest (empty when nothing
-     * arrived).
+     * Collect push-only diagnostics for one URI. A batch already cached for the current document
+     * text resolves immediately as `cache`: push-only servers (tsls included) do not republish an
+     * unchanged document, so waiting the settle window again would only add latency. With no cached
+     * batch, the LATEST incoming batch wins — batches replace each other (per LSP push semantics)
+     * while the settle window is open, and each push resets a short quiet period
+     * (`diagnosticsDebounceMs`), so a partial-then-complete publish yields the complete one. The
+     * result names its provenance: `push` when a batch arrived during this call, `settle` when the
+     * deadline expired without one (unconfirmed, never evidence of a clean file).
      */
     private waitForPushedDiagnostics;
+    /**
+     * The cached batch for a document whose text still matches, or undefined. The newest pending
+     * batch wins over the one handed out previously; consuming it promotes it, so the next call
+     * hits the same fast path. Text equality is the document stamp: exact (no hash collision) and
+     * already resident for the open document.
+     */
+    private cachedPushedBatch;
+    /** Whether the document is already open with exactly this text (so no didOpen/didChange runs). */
+    private isResidentUnchanged;
     private onNotification;
     private answerServerRequest;
     /** Reject queued work, attempt graceful shutdown, then escalate to tree termination. */

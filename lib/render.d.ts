@@ -6,10 +6,13 @@
  * @module dsh-lsp-actions/render
  */
 import type { GenericCallView, GenericResultView, DiffResultView, ToolResult } from '@deepseek-ai/dsh-tools';
+import type { LspDiagnosticsSource } from './vocabulary.js';
 /** The human-readable label for a numeric LSP symbol/completion kind. */
 export declare function symbolKindLabel(kind: number): string;
 /** Projected metadata shapes persisted with the session log (pure projections of canonical values). */
 export interface DiagnosticsCardMeta {
+    /** How the answer was obtained; absent for results persisted before provenance existed. */
+    readonly source?: LspDiagnosticsSource;
     readonly diagnostics: readonly {
         readonly line: number;
         readonly character?: number;
@@ -77,6 +80,7 @@ export interface RenameCardMeta {
  * @param filePath - the diagnosed file (all diagnostics belong to it).
  * @param diagnostics - the already count-capped diagnostics (the canonical schema's projection).
  * @param maxResultChars - the complete rendered-text cap, including truncation metadata.
+ * @param source - how the answer was obtained; a `settle` result is unconfirmed, not clean.
  * @returns the rendered text; a distinct no-result line when there are none.
  */
 export declare function formatDiagnostics(filePath: string, diagnostics: readonly {
@@ -90,7 +94,7 @@ export declare function formatDiagnostics(filePath: string, diagnostics: readonl
     message: string;
     source?: string;
     code?: string | number;
-}[], maxResultChars: number): string;
+}[], maxResultChars: number, source?: LspDiagnosticsSource): string;
 /**
  * Format a completion result as model-facing text. The header marks the items as reference-only:
  * nothing was executed, and applying one is the model's own write/edit decision. Each item shows
